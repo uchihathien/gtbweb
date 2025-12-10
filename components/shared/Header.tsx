@@ -43,8 +43,7 @@ export function Header() {
                 <div className="flex items-center justify-between h-16">
                     {/* LOGO */}
                     <Link href="/" className="flex items-center gap-2">
-                        <Logo size="small" clickable={false} />
-                        <span className="text-xl font-bold text-slate-800">Getabec</span>
+                        <Logo size="big" clickable={false} />
                     </Link>
 
                     {/* Desktop Navigation */}

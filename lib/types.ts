@@ -1,5 +1,5 @@
 // lib/types.ts
-// Type definitions for Mecha platform
+// Type definitions for Getabec platform
 
 // ============= ENUMS =============
 export type UserRole = "USER" | "STAFF" | "TECHNICIAN" | "ADMIN";

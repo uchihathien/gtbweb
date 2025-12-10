@@ -2,44 +2,162 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { useState, useEffect, useCallback } from "react";
 import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
 
+// Banner data
+const banners = [
+    {
+        id: 1,
+        image: "/banner/image.png",
+        title: "Giải pháp Cơ khí Chuyên nghiệp",
+        subtitle: "Cung cấp linh kiện, phụ tùng và dịch vụ sửa chữa cơ khí chất lượng cao",
+        buttonText: "Xem sản phẩm",
+        buttonLink: "/products",
+    },
+    {
+        id: 2,
+        image: "/banner/image copy.png",
+        title: "Dịch vụ Sửa chữa Uy tín",
+        subtitle: "Đội ngũ kỹ thuật viên chuyên nghiệp, sửa chữa nhanh chóng, bảo hành đầy đủ",
+        buttonText: "Đặt lịch dịch vụ",
+        buttonLink: "/services",
+    },
+    {
+        id: 3,
+        image: "/banner/image copy 2.png",
+        title: "Giao hàng Toàn quốc",
+        subtitle: "Đặt hàng online, giao hàng tận nơi với giá ưu đãi nhất",
+        buttonText: "Mua ngay",
+        buttonLink: "/products",
+    },
+];
+
 export default function HomePage() {
+    const [currentBanner, setCurrentBanner] = useState(0);
+    const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+
+    const nextBanner = useCallback(() => {
+        setCurrentBanner((prev) => (prev + 1) % banners.length);
+    }, []);
+
+    const prevBanner = useCallback(() => {
+        setCurrentBanner((prev) => (prev - 1 + banners.length) % banners.length);
+    }, []);
+
+    const goToBanner = (index: number) => {
+        setCurrentBanner(index);
+        setIsAutoPlaying(false);
+        // Resume auto-play after 5 seconds
+        setTimeout(() => setIsAutoPlaying(true), 5000);
+    };
+
+    // Auto-play
+    useEffect(() => {
+        if (!isAutoPlaying) return;
+        const interval = setInterval(nextBanner, 5000);
+        return () => clearInterval(interval);
+    }, [isAutoPlaying, nextBanner]);
+
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col">
             <Header />
 
-            {/* Hero Section */}
-            <section className="bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 text-white py-20 px-4">
-                <div className="max-w-5xl mx-auto text-center">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full text-sm font-medium mb-6">
-                        <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                        Chất lượng cao - Giá tốt nhất
+            {/* Banner Carousel */}
+            <section className="relative w-full h-[400px] md:h-[500px] lg:h-[600px] overflow-hidden">
+                {/* Slides */}
+                {banners.map((banner, index) => (
+                    <div
+                        key={banner.id}
+                        className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentBanner
+                            ? "opacity-100 translate-x-0"
+                            : index < currentBanner
+                                ? "opacity-0 -translate-x-full"
+                                : "opacity-0 translate-x-full"
+                            }`}
+                    >
+                        {/* Background Image */}
+                        <Image
+                            src={banner.image}
+                            alt={banner.title}
+                            fill
+                            className="object-cover"
+                            priority={index === 0}
+                        />
+                        {/* Overlay */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
+
+                        {/* Content */}
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="max-w-5xl mx-auto px-6 md:px-12 w-full">
+                                <div className="max-w-xl">
+                                    <h1 className={`text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-4 transition-all duration-500 delay-200 ${index === currentBanner ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                                        }`}>
+                                        {banner.title}
+                                    </h1>
+                                    <p className={`text-lg md:text-xl text-white/90 mb-8 transition-all duration-500 delay-300 ${index === currentBanner ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                                        }`}>
+                                        {banner.subtitle}
+                                    </p>
+                                    <Link
+                                        href={banner.buttonLink}
+                                        className={`inline-flex items-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all duration-500 delay-400 shadow-lg hover:shadow-xl ${index === currentBanner ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                                            }`}
+                                    >
+                                        {banner.buttonText}
+                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                        </svg>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <h1 className="text-4xl md:text-6xl font-bold mb-6">
-                        Giải pháp Cơ khí
-                        <br />
-                        <span className="text-blue-200">Chuyên nghiệp</span>
-                    </h1>
-                    <p className="text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
-                        Cung cấp linh kiện, phụ tùng và dịch vụ sửa chữa cơ khí chất lượng cao.
-                        Đặt hàng online, giao hàng tận nơi.
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                        <Link
-                            href="/products"
-                            className="px-8 py-4 rounded-xl bg-white text-blue-700 font-semibold hover:bg-blue-50 transition-colors shadow-lg"
-                        >
-                            Xem sản phẩm →
-                        </Link>
-                        <Link
-                            href="/services"
-                            className="px-8 py-4 rounded-xl border-2 border-white/30 text-white font-semibold hover:bg-white/10 transition-colors"
-                        >
-                            Đặt dịch vụ
-                        </Link>
-                    </div>
+                ))}
+
+                {/* Navigation Arrows */}
+                <button
+                    onClick={prevBanner}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full flex items-center justify-center text-white transition-all z-10"
+                    aria-label="Previous banner"
+                >
+                    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <button
+                    onClick={nextBanner}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full flex items-center justify-center text-white transition-all z-10"
+                    aria-label="Next banner"
+                >
+                    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+
+                {/* Dots Indicator */}
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-3 z-10">
+                    {banners.map((_, index) => (
+                        <button
+                            key={index}
+                            onClick={() => goToBanner(index)}
+                            className={`transition-all duration-300 rounded-full ${index === currentBanner
+                                ? "w-10 h-3 bg-white"
+                                : "w-3 h-3 bg-white/50 hover:bg-white/75"
+                                }`}
+                            aria-label={`Go to banner ${index + 1}`}
+                        />
+                    ))}
+                </div>
+
+                {/* Progress Bar */}
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
+                    <div
+                        className="h-full bg-blue-500 transition-all duration-300"
+                        style={{ width: `${((currentBanner + 1) / banners.length) * 100}%` }}
+                    />
                 </div>
             </section>
 
@@ -54,6 +172,7 @@ export default function HomePage() {
                     </div>
                 </div>
             </section>
+
 
             {/* Features */}
             <section className="py-16 px-4 flex-1">
@@ -124,11 +243,12 @@ export default function HomePage() {
 function StatCard({ value, label }: { value: string; label: string }) {
     return (
         <div className="text-center">
-            <div className="text-3xl font-bold text-blue-600">{value}</div>
+            <div className="text-3xl font-bold text-blue-600 font-mono tracking-tight">{value}</div>
             <div className="text-slate-600">{label}</div>
         </div>
     );
 }
+
 
 function FeatureCard({ icon, title, description, link, color }: {
     icon: string;

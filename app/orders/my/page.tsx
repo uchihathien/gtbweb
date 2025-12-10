@@ -137,10 +137,10 @@ function MyOrdersContent() {
                                                         {/* Payment Status */}
                                                         {order.paymentMethod && (
                                                             <span className={`px-3 py-1 rounded-full text-xs font-medium border ${order.paymentStatus === "PAID"
-                                                                    ? "bg-green-100 text-green-700 border-green-200"
-                                                                    : "bg-yellow-100 text-yellow-700 border-yellow-200"
+                                                                ? "bg-green-100 text-green-700 border-green-200"
+                                                                : "bg-yellow-100 text-yellow-700 border-yellow-200"
                                                                 }`}>
-                                                                {order.paymentStatus === "PAID" ? "💰 Đã thanh toán" : "⏳ Chờ thanh toán"}
+                                                                {order.paymentStatus === "PAID" ? "Đã thanh toán" : " Chờ thanh toán"}
                                                             </span>
                                                         )}
                                                     </div>

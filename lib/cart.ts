@@ -13,7 +13,7 @@ export interface Cart {
     updatedAt: string;
 }
 
-const CART_KEY = "mecha_cart";
+const CART_KEY = "getabec_cart";
 
 export function getCart(): Cart {
     if (typeof window === "undefined") return { items: [], updatedAt: new Date().toISOString() };

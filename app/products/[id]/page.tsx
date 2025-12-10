@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
-import { getProductById, getProductPrice, formatPrice } from "@/lib/products-api";
+import { getProductById, getProductPrice, getProducts, formatPrice } from "@/lib/products-api";
 import { addToCart, dispatchCartUpdate } from "@/lib/cart-api";
+import { Header } from "@/components/shared/Header";
+import { Footer } from "@/components/shared/Footer";
 import toast from "react-hot-toast";
 import type { ProductDto } from "@/lib/types";
 
@@ -17,6 +19,7 @@ export default function ProductDetailPage() {
     const productId = parseInt(params.id as string);
 
     const [product, setProduct] = useState<ProductDto | null>(null);
+    const [relatedProducts, setRelatedProducts] = useState<ProductDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [quantity, setQuantity] = useState(1);
@@ -40,6 +43,23 @@ export default function ProductDetailPage() {
             setError(null);
             const data = await getProductById(productId);
             setProduct(data);
+
+            // Load related products from the same category
+            if (data.categoryId) {
+                const allProducts = await getProducts(data.categoryId);
+                // Filter out current product and get up to 3 related products
+                const related = allProducts
+                    .filter(p => p.id !== data.id)
+                    .slice(0, 3);
+                setRelatedProducts(related);
+            } else {
+                // If no category, get random products
+                const allProducts = await getProducts();
+                const related = allProducts
+                    .filter(p => p.id !== data.id)
+                    .slice(0, 3);
+                setRelatedProducts(related);
+            }
         } catch (err: any) {
             console.error(err);
             setError(err.message || "Không thể tải thông tin sản phẩm");
@@ -89,28 +109,36 @@ export default function ProductDetailPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-                <div className="text-center">
-                    <div className="animate-spin h-12 w-12 rounded-full border-4 border-slate-200 border-t-blue-600 mx-auto mb-4" />
-                    <p className="text-slate-500">Đang tải...</p>
+            <div className="min-h-screen bg-slate-50 flex flex-col">
+                <Header />
+                <div className="flex-1 flex items-center justify-center">
+                    <div className="text-center">
+                        <div className="animate-spin h-12 w-12 rounded-full border-4 border-slate-200 border-t-blue-600 mx-auto mb-4" />
+                        <p className="text-slate-500">Đang tải...</p>
+                    </div>
                 </div>
+                <Footer />
             </div>
         );
     }
 
     if (error || !product) {
         return (
-            <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-                <div className="max-w-md w-full bg-white border border-red-200 rounded-xl p-6 text-center shadow-sm">
-                    <div className="text-5xl mb-4">😕</div>
-                    <p className="text-red-600 mb-4">{error || "Không tìm thấy sản phẩm"}</p>
-                    <Link
-                        href="/products"
-                        className="inline-block px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
-                    >
-                        ← Quay lại danh sách sản phẩm
-                    </Link>
+            <div className="min-h-screen bg-slate-50 flex flex-col">
+                <Header />
+                <div className="flex-1 flex items-center justify-center p-4">
+                    <div className="max-w-md w-full bg-white border border-red-200 rounded-xl p-6 text-center shadow-sm">
+                        <div className="text-5xl mb-4">😕</div>
+                        <p className="text-red-600 mb-4">{error || "Không tìm thấy sản phẩm"}</p>
+                        <Link
+                            href="/products"
+                            className="inline-block px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+                        >
+                            ← Quay lại danh sách sản phẩm
+                        </Link>
+                    </div>
                 </div>
+                <Footer />
             </div>
         );
     }
@@ -120,31 +148,39 @@ export default function ProductDetailPage() {
     const hasTierPrices = product.tierPrices && product.tierPrices.length > 0;
 
     return (
-        <div className="min-h-screen bg-slate-50">
-            {/* Header */}
-            <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-                <div className="max-w-6xl mx-auto px-4 py-4">
-                    <div className="flex items-center justify-between">
-                        <Link
-                            href="/products"
-                            className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-blue-600 font-medium"
-                        >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                            </svg>
-                            <span>Quay lại sản phẩm</span>
-                        </Link>
-                        <Link href="/cart" className="relative p-2 text-slate-600 hover:text-blue-600">
-                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                            </svg>
-                        </Link>
-                    </div>
-                </div>
-            </header>
+        <div className="min-h-screen bg-slate-50 flex flex-col">
+            <Header />
 
-            <main className="max-w-6xl mx-auto px-4 py-8">
-                <div className="grid md:grid-cols-2 gap-8">
+            <main className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+                {/* Breadcrumb */}
+                <nav className="mb-6">
+                    <ol className="flex items-center gap-2 text-sm">
+                        <li>
+                            <Link href="/" className="text-slate-500 hover:text-blue-600">Trang chủ</Link>
+                        </li>
+                        <li className="text-slate-400">/</li>
+                        <li>
+                            <Link href="/products" className="text-slate-500 hover:text-blue-600">Sản phẩm</Link>
+                        </li>
+                        {product.categoryName && (
+                            <>
+                                <li className="text-slate-400">/</li>
+                                <li>
+                                    <Link
+                                        href={`/products?category=${product.categoryId}`}
+                                        className="text-slate-500 hover:text-blue-600"
+                                    >
+                                        {product.categoryName}
+                                    </Link>
+                                </li>
+                            </>
+                        )}
+                        <li className="text-slate-400">/</li>
+                        <li className="text-slate-700 font-medium truncate max-w-[200px]">{product.name}</li>
+                    </ol>
+                </nav>
+
+                <div className="grid lg:grid-cols-2 gap-8">
                     {/* Product Image */}
                     <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                         {product.imageUrl ? (
@@ -166,7 +202,12 @@ export default function ProductDetailPage() {
                     <div className="space-y-6">
                         <div>
                             {product.categoryName && (
-                                <p className="text-sm text-blue-600 font-medium mb-2">{product.categoryName}</p>
+                                <Link
+                                    href={`/products?category=${product.categoryId}`}
+                                    className="inline-block text-sm text-blue-600 font-medium mb-2 hover:underline"
+                                >
+                                    {product.categoryName}
+                                </Link>
                             )}
                             <h1 className="text-3xl font-bold text-slate-800 mb-2">{product.name}</h1>
                             {product.code && (
@@ -345,7 +386,94 @@ export default function ProductDetailPage() {
 
                     </div>
                 </div>
+
+                {/* Related Products Section */}
+                {relatedProducts.length > 0 && (
+                    <section className="mt-16">
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="text-2xl font-bold text-slate-800">Sản phẩm đề xuất</h2>
+                            <Link
+                                href={product.categoryId ? `/products?category=${product.categoryId}` : "/products"}
+                                className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                            >
+                                Xem thêm
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                </svg>
+                            </Link>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {relatedProducts.map((relatedProduct) => (
+                                <RelatedProductCard key={relatedProduct.id} product={relatedProduct} />
+                            ))}
+                        </div>
+                    </section>
+                )}
             </main>
+
+            <Footer />
         </div>
+    );
+}
+
+// Related Product Card Component
+function RelatedProductCard({ product }: { product: ProductDto }) {
+    const inStock = product.stockQuantity === undefined || product.stockQuantity > 0;
+    const hasTierPrices = product.tierPrices && product.tierPrices.length > 0;
+
+    return (
+        <Link
+            href={`/products/${product.id}`}
+            className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-lg transition-all"
+        >
+            {/* Image */}
+            <div className="aspect-[4/3] bg-slate-100 relative overflow-hidden">
+                {product.imageUrl ? (
+                    <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                        <svg className="w-16 h-16 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                    </div>
+                )}
+                {!inStock && (
+                    <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center">
+                        <span className="px-3 py-1 rounded-full bg-red-500 text-white text-sm font-medium">
+                            Hết hàng
+                        </span>
+                    </div>
+                )}
+                {hasTierPrices && (
+                    <div className="absolute top-3 right-3 px-2 py-1 rounded-lg bg-green-500 text-white text-xs font-medium">
+                        Giá sỉ
+                    </div>
+                )}
+            </div>
+
+            {/* Info */}
+            <div className="p-4">
+                {product.categoryName && (
+                    <p className="text-xs text-blue-600 font-medium mb-1">{product.categoryName}</p>
+                )}
+                <h3 className="text-base font-semibold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors line-clamp-2">
+                    {product.name}
+                </h3>
+
+                {/* Price */}
+                <div className="flex items-baseline gap-2">
+                    <span className="text-xl font-bold text-blue-600">
+                        {formatPrice(product.basePrice)}
+                    </span>
+                    {product.unit && (
+                        <span className="text-xs text-slate-500">/{product.unit}</span>
+                    )}
+                </div>
+            </div>
+        </Link>
     );
 }
